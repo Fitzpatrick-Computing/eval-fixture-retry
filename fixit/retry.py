@@ -21,5 +21,6 @@ def retry(fn, max_retries=3, exceptions=(Exception,)):
             return fn()
         except exceptions as exc:
             last_exc = exc
-            break
+            # Retryable: try again (up to max_retries attempts total).
+            continue
     raise last_exc
