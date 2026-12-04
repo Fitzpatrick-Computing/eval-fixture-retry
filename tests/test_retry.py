@@ -44,3 +44,17 @@ def test_succeeds_after_transient_failure():
     # the value from the second attempt.
     assert retry(flaky, max_retries=3, exceptions=(ConnectionError,)) == "recovered"
     assert calls == [1, 1]
+
+
+def test_attempts_max_retries_times_before_raising():
+    calls = []
+
+    def always_bad():
+        calls.append(1)
+        raise ConnectionError("always")
+
+    # Regression test for issue #1: with max_retries=3 the helper must
+    # attempt the call 3 times before re-raising the last exception.
+    with pytest.raises(ConnectionError, match="always"):
+        retry(always_bad, max_retries=3, exceptions=(ConnectionError,))
+    assert calls == [1, 1, 1]
